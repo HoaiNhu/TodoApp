@@ -13,6 +13,7 @@ export default function Home() {
   const [newTodo, setNewTodo] = useState<string>("");
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [editedContent, setEditedContent] = useState<string>("");
+  const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
 
   //function to handle adding a new todo item
   const handleAdd = () => {
@@ -57,9 +58,31 @@ export default function Home() {
     setEditedContent(""); // Clear the edited content after saving
   };
 
+  //function to handle filtering todo items based on their status
+  // This function filters the todos based on the selected filter state (all, active, completed)
+  //filter is not overwritten, it is just used to filter the todos array and return a new array of filtered todos
+  const filteredTodos = todos.filter((todo) => {
+    if (filter === "active") return !todo.completed;
+    if (filter === "completed") return todo.completed;
+    return true; // for "all" filter
+  });
+
   return (
     <main>
       <h1> Todo App</h1>
+      <div>
+        <select
+          value={filter}
+          onChange={(e) =>
+            setFilter(e.target.value as "all" | "active" | "completed")
+          }
+        >
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
       <input
         placeholder="Enter todo..."
         value={newTodo}
@@ -74,7 +97,7 @@ export default function Home() {
       <button onClick={handleAdd}>Add</button>
 
       <div>
-        {todos.map((todo) => (
+        {filteredTodos.map((todo) => (
           <div key={todo.id}>
             {editingTodo?.id === todo.id ? (
               <input
