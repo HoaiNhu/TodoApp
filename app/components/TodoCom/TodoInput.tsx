@@ -4,9 +4,10 @@ type TodoInputProps = {
   value: string;
   onChange: (value: string) => void;
   onAdd: () => void;
+  disabled?: boolean;
 };
 
-function TodoInput({ value, onChange, onAdd }: TodoInputProps) {
+function TodoInput({ value, onChange, onAdd, disabled }: TodoInputProps) {
   return (
     <div>
       <input
@@ -18,7 +19,9 @@ function TodoInput({ value, onChange, onAdd }: TodoInputProps) {
           if (e.key === "Escape") onChange("");
         }}
       />
-      <button onClick={onAdd}>Add</button>
+      <button onClick={onAdd} disabled={disabled}>
+        Add
+      </button>
     </div>
   );
 }

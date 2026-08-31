@@ -1,5 +1,6 @@
 import React from "react";
 import type { Todo } from "@/app/models/TodoModels/TodoModel";
+import TodoItem from "./TodoItem";
 
 type TodoListProps = {
   todos: Todo[];
@@ -26,36 +27,20 @@ function TodoList({
 }: TodoListProps) {
   return (
     <div>
-      <div>
-        {todos.map((todo) => (
-          <div key={todo.id}>
-            {editingTodo?.id === todo.id ? (
-              <input
-                value={editedContent}
-                onChange={(e) => onEditingTodoChange(e.target.value)}
-                onBlur={() => onSaveEdit(todo.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") onSaveEdit(todo.id);
-                  if (e.key === "Escape") onCancelEdit();
-                }}
-                autoFocus
-              />
-            ) : (
-              <p
-                style={{
-                  color: todo.completed ? "green" : "red",
-                  textDecoration: todo.completed ? "line-through" : "none",
-                }}
-              >
-                {todo.content}
-              </p>
-            )}
-            <button onClick={() => onComplete(todo.id)}>Check</button>
-            <button onClick={() => onStartEditing(todo)}>Edit</button>
-            <button onClick={() => onDelete(todo.id)}>Delete</button>
-          </div>
-        ))}
-      </div>
+      {todos.map((todo) => (
+        <TodoItem
+          key={todo.id}
+          todo={todo}
+          isEditing={editingTodo?.id === todo.id}
+          editedContent={editedContent}
+          onEditContentChange={onEditingTodoChange}
+          onToggleComplete={onComplete}
+          onStartEdit={onStartEditing}
+          onSaveEdit={onSaveEdit}
+          onCancelEdit={onCancelEdit}
+          onDelete={onDelete}
+        />
+      ))}
     </div>
   );
 }

@@ -6,7 +6,6 @@ import TodoFilter from "./components/TodoCom/TodoFilter";
 import type { Todo } from "./models/TodoModels/TodoModel";
 
 export default function TodoApp() {
-  // ✅ Lazy initializer — an toàn vì component này KHÔNG BAO GIỜ chạy ở server
   const [todos, setTodos] = useState<Todo[]>(() => {
     try {
       const storedTodos = localStorage.getItem("todos");
@@ -23,30 +22,30 @@ export default function TodoApp() {
   const [editedContent, setEditedContent] = useState<string>("");
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
 
-  // Effect này chỉ còn side effect thật sự: ghi ra localStorage, không setState nào cả
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
 
-  const handleAdd = () => {
-    if (newTodo.trim() === "") return;
+  const handleAddTodo = () => {
+    const trimmedTodo = newTodo.trim();
+    if (!trimmedTodo) return;
 
     setTodos((prev) => [
       ...prev,
       {
         id: Date.now(),
-        content: newTodo.trim(),
+        content: trimmedTodo,
         completed: false,
       },
     ]);
     setNewTodo("");
   };
 
-  const handleDelete = (id: number) => {
+  const handleDeleteTodo = (id: number) => {
     setTodos((prev) => prev.filter((todo) => todo.id !== id));
   };
 
-  const handleComplete = (id: number) => {
+  const handleToggleComplete = (id: number) => {
     setTodos((prev) =>
       prev.map((todo) =>
         todo.id === id ? { ...todo, completed: !todo.completed } : todo,
@@ -54,20 +53,26 @@ export default function TodoApp() {
     );
   };
 
-  const handleStartEditing = (todo: Todo) => {
-    setEditingTodo(todo.id === editingTodo?.id ? null : todo);
+  const handleStartEditingTodo = (todo: Todo) => {
+    setEditingTodo(todo);
     setEditedContent(todo.content);
   };
 
-  const handleSaveEdit = (id: number) => {
-    if (editedContent.trim() === "") return;
-    setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === id ? { ...todo, content: editedContent } : todo,
-      ),
-    );
+  const handleCancelEdit = () => {
     setEditingTodo(null);
     setEditedContent("");
+  };
+
+  const handleSaveTodoEdit = (id: number) => {
+    const trimmedContent = editedContent.trim();
+    if (!trimmedContent) return;
+
+    setTodos((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, content: trimmedContent } : todo,
+      ),
+    );
+    handleCancelEdit();
   };
 
   const filteredTodos = todos.filter((todo) => {
@@ -77,35 +82,52 @@ export default function TodoApp() {
   });
 
   const handleClearAll = () => {
+    if (todos.length === 0) return;
+
+    const shouldClear = window.confirm("Bạn có muốn xóa tất cả todo không?");
+    if (!shouldClear) return;
+
     setTodos([]);
     localStorage.removeItem("todos");
+    handleCancelEdit();
   };
 
   return (
     <main>
-      <h1> Todo App</h1>
+      <h1>Todo App</h1>
+
       <TodoFilter
         filter={filter}
         onFilterChange={setFilter}
         onClearAll={handleClearAll}
       />
 
-      <TodoInput value={newTodo} onChange={setNewTodo} onAdd={handleAdd} />
-
-      <TodoList
-        todos={filteredTodos}
-        editingTodo={editingTodo}
-        editedContent={editedContent}
-        onEditingTodoChange={setEditedContent}
-        onDelete={handleDelete}
-        onComplete={handleComplete}
-        onStartEditing={handleStartEditing}
-        onSaveEdit={handleSaveEdit}
-        onCancelEdit={() => {
-          setEditingTodo(null);
-          setEditedContent("");
-        }}
+      <TodoInput
+        value={newTodo}
+        onChange={setNewTodo}
+        onAdd={handleAddTodo}
+        disabled={newTodo.trim() === ""}
       />
+
+      {filteredTodos.length === 0 ? (
+        <p>
+          {todos.length === 0
+            ? "Chưa có todo nào. Hãy thêm việc mới nhé!"
+            : "Không có todo nào phù hợp."}
+        </p>
+      ) : (
+        <TodoList
+          todos={filteredTodos}
+          editingTodo={editingTodo}
+          editedContent={editedContent}
+          onEditingTodoChange={setEditedContent}
+          onDelete={handleDeleteTodo}
+          onComplete={handleToggleComplete}
+          onStartEditing={handleStartEditingTodo}
+          onSaveEdit={handleSaveTodoEdit}
+          onCancelEdit={handleCancelEdit}
+        />
+      )}
     </main>
   );
 }
