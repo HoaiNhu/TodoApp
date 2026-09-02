@@ -4,16 +4,24 @@ type TodoFilterProps = {
   filter: "all" | "active" | "completed";
   onFilterChange: (value: "all" | "active" | "completed") => void;
   onClearAll: () => void;
-  sortOrder: "asc" | "desc";
-  onSortOrderChange: (value: "asc" | "desc") => void;
+  sortMode: "date" | "alphabet";
+  onSortModeChange: (value: "date" | "alphabet") => void;
+  dateOrder: "new" | "old";
+  alphabetOrder: "asc" | "desc";
+  onSortOrderByAlphabetChange: (value: "asc" | "desc") => void;
+  onSortOrderbyDateChange: (value: "new" | "old") => void;
 };
 
 function TodoFilter({
   filter,
   onFilterChange,
   onClearAll,
-  sortOrder,
-  onSortOrderChange,
+  sortMode,
+  onSortModeChange,
+  dateOrder,
+  alphabetOrder,
+  onSortOrderByAlphabetChange,
+  onSortOrderbyDateChange,
 }: TodoFilterProps) {
   return (
     <div>
@@ -31,19 +39,47 @@ function TodoFilter({
         </select>
       </div>
       <div>
-        <label>
-          Sort Order:
+        <label>Sort Mode:</label>
+        <select
+          value={sortMode}
+          onChange={(e) =>
+            onSortModeChange(e.target.value as "date" | "alphabet")
+          }
+        >
+          <option value="date">Date</option>
+          <option value="alphabet">Alphabet</option>
+        </select>
+      </div>
+
+      {sortMode === "date" && (
+        <div>
+          <label>Sort By Date:</label>
           <select
-            value={sortOrder}
+            value={dateOrder}
             onChange={(e) =>
-              onSortOrderChange(e.target.value as "asc" | "desc")
+              onSortOrderbyDateChange(e.target.value as "new" | "old")
             }
           >
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
+            <option value="new">Newest First</option>
+            <option value="old">Oldest First</option>
           </select>
-        </label>
-      </div>
+        </div>
+      )}
+
+      {sortMode === "alphabet" && (
+        <div>
+          <label>Sort By Alphabet:</label>
+          <select
+            value={alphabetOrder}
+            onChange={(e) =>
+              onSortOrderByAlphabetChange(e.target.value as "asc" | "desc")
+            }
+          >
+            <option value="asc">A → Z</option>
+            <option value="desc">Z → A</option>
+          </select>
+        </div>
+      )}
       <button onClick={onClearAll}>Clear All</button>
     </div>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import type { Todo } from "@/app/models/TodoModels/TodoModel";
+import ButtonCom from "../ButtonCom/ButtonCom";
 
 type TodoItemProps = {
   todo: Todo;
@@ -27,16 +28,25 @@ function TodoItem({
   return (
     <div>
       {isEditing ? (
-        <input
-          value={editedContent}
-          onChange={(e) => onEditContentChange(e.target.value)}
-          onBlur={() => onSaveEdit(todo.id)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") onSaveEdit(todo.id);
-            if (e.key === "Escape") onCancelEdit();
-          }}
-          autoFocus
-        />
+        <>
+          <input
+            value={editedContent}
+            onChange={(e) => onEditContentChange(e.target.value)}
+            onBlur={() => onSaveEdit(todo.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") onSaveEdit(todo.id);
+              if (e.key === "Escape") onCancelEdit();
+            }}
+            autoFocus
+          />
+          <ButtonCom
+            disabled={!editedContent.trim()}
+            onClick={() => onSaveEdit(todo.id)}
+          >
+            Save
+          </ButtonCom>
+          <ButtonCom onClick={onCancelEdit}>Cancel</ButtonCom>
+        </>
       ) : (
         <p
           style={{
@@ -48,9 +58,9 @@ function TodoItem({
         </p>
       )}
 
-      <button onClick={() => onToggleComplete(todo.id)}>Check</button>
-      <button onClick={() => onStartEdit(todo)}>Edit</button>
-      <button onClick={() => onDelete(todo.id)}>Delete</button>
+      <ButtonCom onClick={() => onToggleComplete(todo.id)}>Check</ButtonCom>
+      <ButtonCom onClick={() => onStartEdit(todo)}>Edit</ButtonCom>
+      <ButtonCom onClick={() => onDelete(todo.id)}>Delete</ButtonCom>
     </div>
   );
 }

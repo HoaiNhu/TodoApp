@@ -5,6 +5,13 @@ import TodoList from "./components/TodoCom/TodoList";
 import TodoFilter from "./components/TodoCom/TodoFilter";
 import type { Todo } from "./models/TodoModels/TodoModel";
 import TodoSearch from "./components/TodoCom/TodoSearch";
+import CardCom from "./components/CardCom/CardCom";
+
+type SortConfig = {
+  mode: "alphabet" | "date";
+  dateOrder: "new" | "old";
+  alphabetOrder: "asc" | "desc";
+};
 
 export default function TodoApp() {
   const [todos, setTodos] = useState<Todo[]>(() => {
@@ -15,7 +22,12 @@ export default function TodoApp() {
       if (!storedTodos) return [];
 
       const parsedTodos = JSON.parse(storedTodos) as Todo[];
-      return Array.isArray(parsedTodos) ? parsedTodos : [];
+      return Array.isArray(parsedTodos)
+        ? parsedTodos.map((todo, index) => ({
+            ...todo,
+            createdAt: todo.createdAt ?? Date.now() + index,
+          }))
+        : [];
     } catch (error) {
       console.error("Error loading todos from localStorage:", error);
       window.localStorage.removeItem("todos");
@@ -28,7 +40,11 @@ export default function TodoApp() {
   const [editedContent, setEditedContent] = useState<string>("");
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [sortConfig, setSortConfig] = useState<SortConfig>({
+    mode: "date",
+    dateOrder: "new",
+    alphabetOrder: "asc",
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -50,6 +66,7 @@ export default function TodoApp() {
         id: Date.now(),
         content: trimmedTodo,
         completed: false,
+        createdAt: Date.now() + prev.length,
       },
     ]);
     setNewTodo("");
@@ -57,6 +74,7 @@ export default function TodoApp() {
 
   // Delete a todo by its ID
   const handleDeleteTodo = (id: number) => {
+    if (!window.confirm("Bạn có muốn xóa todo này không?")) return;
     setTodos((prev) => prev.filter((todo) => todo.id !== id));
   };
 
@@ -94,6 +112,7 @@ export default function TodoApp() {
     handleCancelEdit();
   };
 
+  // Filter todos based on the selected filter
   const filteredTodos = useMemo(() => {
     return todos.filter((todo) => {
       if (filter === "active") return !todo.completed;
@@ -102,6 +121,7 @@ export default function TodoApp() {
     });
   }, [todos, filter]);
 
+  // Search todos based on the search query
   const searchedTodos = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -112,14 +132,24 @@ export default function TodoApp() {
     );
   }, [filteredTodos, searchQuery]);
 
+  // Sort the todos based on the selected sort mode and order
   const sortedTodos = useMemo(() => {
-    return [...searchedTodos].sort((a, b) => {
-      return sortOrder === "asc"
+    const result = [...searchedTodos];
+
+    return result.sort((a, b) => {
+      if (sortConfig.mode === "date") {
+        return sortConfig.dateOrder === "new"
+          ? b.createdAt - a.createdAt
+          : a.createdAt - b.createdAt;
+      }
+
+      return sortConfig.alphabetOrder === "asc"
         ? a.content.localeCompare(b.content)
         : b.content.localeCompare(a.content);
     });
-  }, [searchedTodos, sortOrder]);
+  }, [searchedTodos, sortConfig]);
 
+  // Clear all todos
   const handleClearAll = () => {
     if (todos.length === 0) return;
 
@@ -133,14 +163,34 @@ export default function TodoApp() {
   return (
     <main>
       <h1>Todo App</h1>
-
+      <div>
+        <CardCom>Tổng task: {todos.length}</CardCom>
+        <CardCom>
+          Tổng task đã hoàn thành:{" "}
+          {todos.filter((item) => item.completed).length}
+        </CardCom>
+        <CardCom>
+          Tổng task chưa hoàn thành:{" "}
+          {todos.filter((item) => !item.completed).length}
+        </CardCom>
+      </div>
       <div>
         <TodoSearch query={searchQuery} onQueryChange={setSearchQuery} />
         <TodoFilter
-          sortOrder={sortOrder}
-          onSortOrderChange={setSortOrder}
           filter={filter}
           onFilterChange={setFilter}
+          sortMode={sortConfig.mode}
+          onSortModeChange={(value) =>
+            setSortConfig((prev) => ({ ...prev, mode: value }))
+          }
+          dateOrder={sortConfig.dateOrder}
+          alphabetOrder={sortConfig.alphabetOrder}
+          onSortOrderbyDateChange={(value) =>
+            setSortConfig((prev) => ({ ...prev, dateOrder: value }))
+          }
+          onSortOrderByAlphabetChange={(value) =>
+            setSortConfig((prev) => ({ ...prev, alphabetOrder: value }))
+          }
           onClearAll={handleClearAll}
         />
       </div>
